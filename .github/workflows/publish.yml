@@ -1,0 +1,25 @@
+name: Publish Vocal Lab
+on:
+  push:
+    branches: [main]
+    paths: ['dist/v1.0.0/VocalLab.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.repository == 'korcrash-bit/vocal-lab-releases' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed APK and publish
+        working-directory: dist/v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'feeefcdb51d2b6189efa06adc31e84731bb820a10e5e99023504371fd90f72ef  VocalLab.apk' > VocalLab.apk.sha256
+          sha256sum -c VocalLab.apk.sha256
+          gh release create v1.0.0 VocalLab.apk VocalLab.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '보컬 비교 v1.0.0' --notes-file notes.md --latest
